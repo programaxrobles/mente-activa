@@ -29,10 +29,13 @@ export const hechos=()=>Object.keys(E.min).filter(d=>E.min[d]>=META).length;
 export const diaPlan=()=>hechos()+(minHoy()>=META?0:1);
 export const semanaPlan=()=>Math.ceil(diaPlan()/5);
 export const mes=()=>Math.min(12,Math.floor((semanaPlan()-1)*12/52)+1);
-// el nivel más alto que se puede alcanzar este mes: sube poco a poco
-export const techo=()=>Math.min(10,mes()+2);
+// el nivel más alto al que pueden llegar los ejercicios: empieza en 3 y sube uno cada PASO estrellas, hasta el 10.
+// Cada ejercicio solo sube tras dos aciertos seguidos y baja uno al fallar, así nunca se atasca.
+export const PASO=180;
+export const techo=(e=estrellas())=>Math.min(10,3+Math.floor(e/PASO));
+export const faltan=()=>techo()>=10?0:PASO-estrellas()%PASO;
 export function estaSemana(){const lun=(new Date().getDay()+6)%7;let n=0;for(let i=0;i<7;i++)if((E.min[hoy(i-lun)]||0)>=META)n++;return n}
-export const FOCOS=[['Mirar y recordar',['parejas','donde','falta','formas','pares','puzle']],['Números',['calculo','series','cambio','cifras','compra']],['Palabras',['refranes','intruso','historia','contrarios','caras']],['Orden y atención',['secuencia','patrones','pasos','dias','puzle']],['Un poco de todo',ORDEN]];
+export const FOCOS=[['Mirar y recordar',['parejas','donde','falta','animales','formas','pares','puzle']],['Números',['calculo','series','cambio','cifras','compra']],['Palabras',['refranes','animales','intruso','historia','contrarios','caras']],['Orden y atención',['secuencia','patrones','pasos','dias','puzle']],['Un poco de todo',ORDEN]];
 export const foco=(d=diaPlan())=>FOCOS[(d-1)%5];
 // cada lección: tres ejercicios del tema del día y dos de otros, más lo que toque repasar
 export function leccion(i){const f=foco()[1],o=ORDEN.filter(k=>!f.includes(k));

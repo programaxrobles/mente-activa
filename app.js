@@ -70,7 +70,7 @@ function progreso(){
   leccion=null;const nl=Object.keys(S.E.lecciones).length,nd=Object.keys(S.E.dias).length;
   pinta(`${cabeza}<main class="casa"><h1 class="solo">Tu progreso</h1>
   <section class="marcas solo"><div><b>${S.hechos()}</b>de ${S.DIAS} días hechos</div><div><b>${nl}</b>${nl==1?'lección hecha':'lecciones hechas'}</div></section>
-  <section class="solo"><h2>Tu año</h2><div class="barras hoyb" style="margin-top:12px"><div><span>Semana ${Math.min(S.semanaPlan(),52)} de 52<em style="font-style:normal">Mes ${S.mes()} de 12</em></span><i style="--v:${Math.min(S.hechos(),S.DIAS)/26}"></i></div></div><p class="nota">Cada día del plan es una hora de ejercicios, cinco días a la semana. Este mes los ejercicios llegan hasta el nivel ${S.techo()}; cada mes suben un poco.</p></section>
+  <section class="solo"><h2>Tu año</h2><div class="barras hoyb" style="margin-top:12px"><div><span>Semana ${Math.min(S.semanaPlan(),52)} de 52<em style="font-style:normal">Mes ${S.mes()} de 12</em></span><i style="--v:${Math.min(S.hechos(),S.DIAS)/26}"></i></div></div><p class="nota">Cada día del plan es una hora de ejercicios, cinco días a la semana. Ahora los ejercicios llegan hasta el nivel ${S.techo()}${S.faltan()?`. Con ${S.faltan()} estrellas más subirán un poco`:', el más alto'}. Si algo cuesta, ese ejercicio baja solo un nivel.</p></section>
   <section class="solo"><h2>Esta semana</h2>${semana()}</section>
   <section class="solo"><h2 style="margin-bottom:14px">Tu nivel en cada ejercicio</h2><div class="barras">${ORDEN.map(k=>`<div><span>${EJ[k].nombre}<em style="font-style:normal">nivel ${S.nivel(k)}</em></span><i style="--v:${S.nivel(k)}"></i></div>`).join('')}</div></section>
   <section class="ajustes solo"><h2>Ajustes</h2><div class="seg" role="group" aria-label="Color de la pantalla">${[['claro','Claro'],['oscuro','Oscuro'],['auto','Auto']].map(([k,t])=>`<button type="button" data-tema="${k}">${t}</button>`).join('')}</div><button type="button" class="blanco" id="voz"></button><p class="nota" id="nube"></p>${hayNube?'<button type="button" class="suave" id="salir">Salir de la cuenta</button>':''}<p class="citas">Voz: corpus Sharvard de Aubanel, García Lecumberri y Cooke, CC BY 3.0. Estos ejercicios son un pasatiempo y no sustituyen el consejo de un médico.</p></section></main>${barra('progreso')}`);
@@ -107,10 +107,11 @@ function ejercicio(){
 function final(){
   const L=leccion,ya=S.minHoy(),cruza=x=>L.m0<x&&ya>=x;
   if(L.solo){L.k=0;L.intento=0;L.m0=ya;pinta(`<main class="centro"><img src="dibujos/${EJ[L.solo].icono}.svg" alt=""><h1>${EJ[L.solo].nombre}</h1><p>Vas por el nivel ${S.nivel(L.solo)}. Hoy llevas ${mins(Math.min(ya,S.META))} de ${S.META}.</p><button class="gordo" type="button" id="mas1">Hacer otro</button><button class="suave" type="button" data-ir="practicar">Elegir otro ejercicio</button></main>`);q('#mas1').onclick=()=>empieza(-1,L.solo);guardaNube();return}
-  const e=L.fallos<2?3:L.fallos<4?2:1,[,d]=MUNDOS[S.mes()-1];S.termina(L.i,e);guardaNube();
+  const e=L.fallos<2?3:L.fallos<4?2:1,[,d]=MUNDOS[S.mes()-1],t0=S.techo();S.termina(L.i,e);guardaNube();const sube=S.techo()>t0;
   let t='¡Lección terminada!',p=`Hoy llevas ${mins(Math.min(ya,S.META))} de ${S.META}.`,v=[t],otra=true;
   if(cruza(S.META)){t='¡Hora de hoy terminada!';p=S.hechos()>=S.DIAS?'¡Has completado el año entero!':S.estaSemana()>=5?'Ya tienes los 5 días de esta semana. ¡Enhorabuena!':`Has hecho el día ${S.diaPlan()} del plan. Mañana, más.`;v=[t,'Un día más entrenando la memoria.'];otra=false}
   else if(ya<S.META&&(cruza(20)||cruza(40))){p+=' Toca descansar un poco: bebe agua y estira las piernas.';v=[t,'Toca descansar un poco. Bebe agua y estira las piernas.']}
+  if(sube){p='¡Has subido un nivel! Ahora los ejercicios serán un poco más difíciles. '+p;v.splice(1,0,'¡Has subido un nivel! Ahora los ejercicios serán un poco más difíciles.')}
   pinta(`<main class="centro"><img src="dibujos/${d}.svg" alt=""><h1>${t}</h1><div class="fiesta" role="img" aria-label="${e} de 3 estrellas">${[1,2,3].map(x=>estrella(x<=e)).join('')}</div><p>${p}</p>${otra&&ya<S.META?`<button class="gordo" type="button" id="sigue">Siguiente lección</button><button class="suave" type="button" data-ir="inicio">Descansar y volver luego</button>`:`<button class="gordo" type="button" data-ir="inicio">Volver al camino</button><button class="suave" type="button" id="sigue">Hacer otra lección</button>`}</main>`);
   q('#sigue').onclick=()=>empieza(S.siguiente());
   dice(...v);
@@ -137,7 +138,7 @@ async function estudia(s,sigue){
 const TIPOS={
  elige(s,fin,k=0){
   const p=s.preguntas[k],c=s.cols;marco(esc(p.titulo),p.pista);
-  let v='';if(p.vista)v=`<div class="vista ${p.tira?'tira':''}" style="--c:${p.tira?4:3}">${p.vista.map(x=>carta(x,{cols:3,tag:'div'})).join('')}</div>`;
+  let v='';if(p.vista)v=`<div class="vista ${p.tira?'tira':''} ${p.grande?'grande':''}" style="--c:${p.grande?1:p.tira?4:3}">${p.vista.map(x=>carta(x,{cols:3,tag:'div'})).join('')}</div>`;
   if(p.numeros)v=`<div class="numeros">${p.numeros.map(x=>`<span>${x}</span>`).join('')}<span class="hueco" role="img" aria-label="Falta uno">?</span></div>`;
   if(p.compra)v=`<div class="tienda">${p.compra.map(x=>`<div><img src="${x.img}" alt="">${x.txt}<b>${x.precio}</b></div>`).join('')}<div class="paga">Pagas con<b>${p.paga} €</b></div></div>`;
   q('.juego').innerHTML=v+tablero(p.ops,c,{tapada:!!p.ops[0].num,nombre:!p.ops[0].num});

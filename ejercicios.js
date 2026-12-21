@@ -1,5 +1,5 @@
 // Genera cada ejercicio según el nivel (1 a 10). Sin nada de pantalla: solo datos.
-import {DIB,COMIDA,PUZLES,FORMAS,GENTE,MUJER,REFRANES,CATEG,INTRUSOS,CATNOM,HISTORIAS,PASOS,CALC,SERIES,CAMBIO,CONTRARIOS,CIFRAS,DIAS} from './datos.js';
+import {DIB,COMIDA,PUZLES,FORMAS,GENTE,MUJER,REFRANES,CATEG,INTRUSOS,CATNOM,HISTORIAS,PASOS,CALC,SERIES,CAMBIO,CONTRARIOS,CIFRAS,DIAS,ANIMALES,LEJOS} from './datos.js';
 export const azar=n=>Math.floor(Math.random()*n);
 export const mezcla=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=azar(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const toma=(a,n)=>mezcla(a).slice(0,n), uno=a=>a[azar(a.length)];
@@ -95,11 +95,20 @@ export const EJ={
   return{tipo:'elige',cols:2,estudio:{titulo:'Cada dibujo va con el de su lado',items:iz.flatMap((k,i)=>[dib(k),dib(de[i])]),decir:['Aprende las parejas. Cada dibujo va con el de su lado.',...iz.flatMap((k,i)=>[cap(DIB[k])+'.',cap(DIB[de[i]])+'.'])]},
    preguntas:toma([...iz.keys()],q).map(i=>{const k=iz[i],t=`¿Qué iba con ${DIB[k]}?`,otros=toma(de.filter(x=>x!=de[i]),3);if(otros.length<2)otros.push(extra);
     return{titulo:t,pista:'Toca su pareja.',decir:[t,'Toca su pareja.'],...opciones(dib(de[i]),otros.map(dib)),sol:`${cap(DIB[k])} iba con ${DIB[de[i]]}.`,decirSol:[`Iba con ${DIB[de[i]]}.`]}})}}},
+ animales:{nombre:'¿Cómo se llama?',desc:'Di el nombre de cada animal',icono:'gallina',gen(n){
+  // 1-6: se ve el dibujo y se elige su nombre (2, 3 y 4 opciones; desde el 6, animales parecidos). 7-10: se ve un momento, se esconde y se recuerda
+  const ks=Object.keys(ANIMALES),N=$(n)([2,2,3,3,4,4,3,4,4,4]),parecidos=n>=6,v=n>=9?2:1,c=toma(ks,v),nom=k=>corto(DIB[k]).toLowerCase(),w=t=>({txt:cap(t),voz:cap(t)+'.'});
+  const ops=k=>{const ya=c.map(nom),pool=(parecidos?ANIMALES[k]:LEJOS).filter(x=>!ya.includes(x));return opciones(w(nom(k)),toma(pool,N-1).map(w))};
+  const sol=k=>`Es ${DIB[k]}.`;
+  if(n<7){const k=c[0],t='¿Cómo se llama este animal?';return{tipo:'elige',cols:N>3?2:1,preguntas:[{titulo:t,pista:'Toca su nombre.',decir:[t,'Toca su nombre.'],vista:[{k,img:`dibujos/${k}.svg`}],grande:1,...ops(k),sol:sol(k),decirSol:[sol(k)]}]}}
+  const est={titulo:v>1?'Mira estos dos animales':'Mira bien este animal',items:c.map(k=>({k,img:`dibujos/${k}.svg`})),decir:[v>1?'Mira estos dos animales. Luego se esconderán.':'Mira bien este animal. Luego se esconderá.']};
+  const pr=(k,i)=>{const t=v==1?'¿Qué animal era?':i?'¿Y cuál era el segundo?':'¿Cuál era el primero?',s=v==1?`Era ${DIB[k]}.`:`${i?'El segundo':'El primero'} era ${DIB[k]}.`;return{titulo:t,pista:'Toca su nombre.',decir:[t,'Toca su nombre.'],...ops(k),sol:s,decirSol:[s]}};
+  return{tipo:'elige',cols:N>3?2:1,estudio:est,preguntas:(n==9?[c[0]]:c).map(pr)}}},
 };
-export const ORDEN=['parejas','calculo','donde','refranes','patrones','compra','series','caras','puzle','intruso','falta','cambio','secuencia','historia','formas','pasos','contrarios','cifras','dias','pares'];
+export const ORDEN=['parejas','calculo','donde','refranes','patrones','compra','series','caras','puzle','intruso','falta','cambio','secuencia','historia','formas','pasos','contrarios','cifras','dias','pares','animales'];
 export const ANIMOS=['¡Muy bien!','¡Estupendo!','¡Eso es!','¡Qué buena memoria!','¡Perfecto!'];
 export const CASI=['Casi, casi.','No pasa nada.','Por poco.'];
-export const FIJAS=[...ANIMOS,...CASI,'Vamos a probar otra vez.','¡Lección terminada!','Un día más entrenando la memoria.','¡Hola! Vamos a entrenar la memoria.','¡Hora de hoy terminada!','Toca descansar un poco. Bebe agua y estira las piernas.','Ese va después.','La voz está encendida.'];
+export const FIJAS=[...ANIMOS,...CASI,'Vamos a probar otra vez.','¡Lección terminada!','Un día más entrenando la memoria.','¡Hola! Vamos a entrenar la memoria.','¡Hora de hoy terminada!','Toca descansar un poco. Bebe agua y estira las piernas.','Ese va después.','¡Has subido un nivel! Ahora los ejercicios serán un poco más difíciles.','La voz está encendida.'];
 // todo lo que puede sonar en un ejercicio
 export function voces(s){
   const l=[...(s.decir||[]),...(s.estudio?.decir||[]),...(s.decir2||[]),...Object.values(s.voces||{}),...(s.decirSol||[s.sol].filter(Boolean)),...(s.pasos||[]).map(p=>p+'.')];
