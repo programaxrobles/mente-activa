@@ -1,5 +1,5 @@
 // Genera cada ejercicio según el nivel (1 a 10). Sin nada de pantalla: solo datos.
-import {DIB,COMIDA,PUZLES,FORMAS,GENTE,MUJER,REFRANES,CATEG,INTRUSOS,CATNOM,HISTORIAS,PASOS,CALC,SERIES,CAMBIO} from './datos.js';
+import {DIB,COMIDA,PUZLES,FORMAS,GENTE,MUJER,REFRANES,CATEG,INTRUSOS,CATNOM,HISTORIAS,PASOS,CALC,SERIES,CAMBIO,CONTRARIOS,CIFRAS,DIAS} from './datos.js';
 export const azar=n=>Math.floor(Math.random()*n);
 export const mezcla=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=azar(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const toma=(a,n)=>mezcla(a).slice(0,n), uno=a=>a[azar(a.length)];
@@ -62,30 +62,44 @@ export const EJ={
   const [c,f]=$(n)([[2,2],[2,2],[2,3],[2,3],[3,3],[3,3],[3,4],[3,4],[4,4],[4,4]]);
   return{tipo:'puzle',titulo:'Ordena el puzle',pista:'Toca dos piezas para cambiarlas de sitio.',decir:['Ordena el puzle.','Toca dos piezas para cambiarlas de sitio.'],img:`dibujos/puz-${uno(PUZLES)}.svg`,c,f}}},
  cambio:{nombre:'El cambio',desc:'¿Cuánto te devuelven en la tienda?',icono:'queso',gen(n){
-  const x=delBanco('cam'+n,CAMBIO[n-1],1,8),d=x.cosas.map(([k,p])=>`${cap(DIB[k])} cuesta ${euros(p)}.`),t='¿Cuánto te devuelven?',e=v=>({txt:v+' €',n:1});
+  const x=delBanco('cam'+n,CAMBIO[n-1],1,CAMBIO[n-1].length),d=x.cosas.map(([k,p])=>`${cap(DIB[k])} cuesta ${euros(p)}.`),t='¿Cuánto te devuelven?',e=v=>({txt:v+' €',n:1});
   return{tipo:'elige',cols:3,preguntas:[{titulo:t,pista:'',compra:x.cosas.map(([k,p])=>({...dib(k),precio:p+' €'})),paga:x.paga,decir:[...d,`Pagas con ${euros(x.paga)}.`,t],...opciones(e(x.res),cerca(x.res,[1,-1,2,-2,5,10],1).map(e)),sol:`Te ${x.res==1?'devuelven 1 euro':`devuelven ${x.res} euros`}.`,callaOps:1}]}}},
  compra:{nombre:'La compra',desc:'Recuerda la lista de la compra',icono:'pan',gen(n){
   const N=$(n)([2,3,3,4,4,4,5,5,6,6]),O=$(n)([4,6,6,6,8,8,8,8,8,8]),m=toma(COMIDA,O),c=m.slice(0,N);
   return{tipo:'marca',cols:2,fila:O>6,estudio:{titulo:'Tu lista de la compra',items:c.map(dib),decir:['Esta es tu lista de la compra.',...c.map(k=>cap(DIB[k])+'.')]},
    titulo:`¿Qué ${N} cosas hay que comprar?`,pista:'Tócalas y pulsa «Listo».',decir:[`¿Qué ${N} cosas hay que comprar?`,'Tócalas, y pulsa el botón Listo.'],ops:mezcla(m).map(dib),bien:c,sol:'La lista era esta.'}}},
  refranes:{nombre:'Refranes',desc:'Termina el refrán',icono:'perro',gen(n){
-  const x=delBanco('ref',REFRANES,n,14),[a,b]=x,o=toma(REFRANES.filter(y=>y!=x),2).map(y=>y[1]);
+  const x=delBanco('ref',REFRANES,n,30),[a,b]=x,o=toma(REFRANES.filter(y=>y!=x),2).map(y=>y[1]);
   return{tipo:'elige',cols:1,preguntas:[{titulo:a+'…',pista:'¿Cómo termina el refrán?',decir:['Termina el refrán.',a+'…'],...opciones({txt:b,voz:b+'.'},o.map(t=>({txt:t,voz:t+'.'}))),sol:`${a} ${b}.`}]}}},
  intruso:{nombre:'El intruso',desc:'Una palabra no pega con las demás',icono:'pinguino',gen(n){
   const [g,i]=delBanco('int',INTRUSOS,n,10),b=uno(CATEG[i]),o=toma(CATEG[g].filter(x=>x!=b),3),w=t=>({txt:cap(t),voz:cap(t)+'.'});
   return{tipo:'elige',cols:n&&2,preguntas:[{titulo:'¿Qué palabra no pega?',pista:'Tres se parecen y una no.',decir:['¿Qué palabra no pega con las demás?'],...opciones(w(b),o.map(w)),sol:`${cap(b)}. Las demás ${CATNOM[g]}.`,decirSol:[cap(b)+'.',`Las demás ${CATNOM[g]}.`]}]}}},
  historia:{nombre:'Una historia',desc:'Escucha, lee y recuerda',icono:'cafetera',gen(n){
-  const h=delBanco('his',HISTORIAS,n,7),q=$(n)([1,1,1,2,2,2,2,3,3,3]);
+  const h=delBanco('his',HISTORIAS,n,12),q=$(n)([1,1,1,2,2,2,2,3,3,3]);
   return{tipo:'elige',cols:1,estudio:{titulo:'Lee o escucha esta historia',texto:h.f,decir:['Escucha esta historia.',...h.f]},
    preguntas:toma(h.q,q).map(([t,b,...o])=>({titulo:t,pista:'',decir:[t],...opciones({txt:b,voz:b+'.'},o.map(x=>({txt:x,voz:x+'.'}))),sol:b+'.'}))}}},
  pasos:{nombre:'Ordena los pasos',desc:'¿Qué se hace primero?',icono:'maceta',gen(n){
-  const x=delBanco('pas',PASOS,n,9),p=x.p.slice(0,n<4?3:4),t=`${x.t}: ¿en qué orden?`;
+  const x=delBanco('pas',PASOS,n,12),p=x.p.slice(0,n<4?3:4),t=`${x.t}: ¿en qué orden?`;
   return{tipo:'orden',titulo:t,pista:'Toca primero lo primero que harías.',decir:[x.t+'.','Toca los pasos en orden. Empieza por lo primero que harías.'],pasos:p,ops:mezcla(p),sol:'El orden era este.'}}},
+ contrarios:{nombre:'Contrarios',desc:'¿Qué palabra dice lo contrario?',icono:'paraguas',gen(n){
+  const x=delBanco('con',CONTRARIOS,n,24),[a,b]=x,t=`¿Qué es lo contrario de «${a}»?`,w=v=>({txt:cap(v),voz:cap(v)+'.'});
+  return{tipo:'elige',cols:1,preguntas:[{titulo:t,pista:'',decir:[t.replace(/[«»]/g,'')],...opciones(w(b),toma(CONTRARIOS.filter(y=>y!=x),2).map(y=>w(y[1]))),sol:`Lo contrario de «${a}» es «${b}».`,decirSol:[cap(b)+'.']}]}}},
+ cifras:{nombre:'Recuerda el número',desc:'Mira un número y escríbelo de memoria',icono:'llave',gen(n){
+  const x=delBanco('cif'+n,CIFRAS[n-1],1,CIFRAS[n-1].length),d=[...x].join(', ')+'.';
+  return{tipo:'numero',titulo:'¿Qué número era?',cuenta:'',max:x.length,estudio:{titulo:'Recuerda este número',cifra:[...x].join(' '),decir:['Recuerda este número.',d]},decir:['¿Qué número era? Escríbelo.'],res:+x,sol:'Era el '+[...x].join(' ')+'.',decirSol:['Era el '+d]}}},
+ dias:{nombre:'Días y meses',desc:'Piensa en el calendario',icono:'casa',gen(n){
+  const x=delBanco('dia'+n,DIAS[n-1],1,DIAS[n-1].length),w=v=>({txt:cap(v),voz:cap(v)+'.'});
+  return{tipo:'elige',cols:1,preguntas:[{titulo:x.t,pista:'',decir:[x.t],...opciones(w(x.b),x.o.map(w)),sol:`La respuesta es ${x.b}.`,decirSol:[cap(x.b)+'.']}]}}},
+ pares:{nombre:'Van juntos',desc:'Recuerda qué dibujo iba con cuál',icono:'oso',gen(n){
+  const N=$(n)([2,2,3,3,3,4,4,4,5,5]),q=$(n)([1,1,1,2,2,2,2,3,3,3]),c=toma(todos.filter(k=>k!='uvas'),N*2+1),iz=c.slice(0,N),de=c.slice(N,N*2),extra=c[N*2];
+  return{tipo:'elige',cols:2,estudio:{titulo:'Cada dibujo va con el de su lado',items:iz.flatMap((k,i)=>[dib(k),dib(de[i])]),decir:['Aprende las parejas. Cada dibujo va con el de su lado.',...iz.flatMap((k,i)=>[cap(DIB[k])+'.',cap(DIB[de[i]])+'.'])]},
+   preguntas:toma([...iz.keys()],q).map(i=>{const k=iz[i],t=`¿Qué iba con ${DIB[k]}?`,otros=toma(de.filter(x=>x!=de[i]),3);if(otros.length<2)otros.push(extra);
+    return{titulo:t,pista:'Toca su pareja.',decir:[t,'Toca su pareja.'],...opciones(dib(de[i]),otros.map(dib)),sol:`${cap(DIB[k])} iba con ${DIB[de[i]]}.`,decirSol:[`Iba con ${DIB[de[i]]}.`]}})}}},
 };
-export const ORDEN=['parejas','calculo','donde','refranes','patrones','compra','series','caras','puzle','intruso','falta','cambio','secuencia','historia','formas','pasos'];
+export const ORDEN=['parejas','calculo','donde','refranes','patrones','compra','series','caras','puzle','intruso','falta','cambio','secuencia','historia','formas','pasos','contrarios','cifras','dias','pares'];
 export const ANIMOS=['¡Muy bien!','¡Estupendo!','¡Eso es!','¡Qué buena memoria!','¡Perfecto!'];
 export const CASI=['Casi, casi.','No pasa nada.','Por poco.'];
-export const FIJAS=[...ANIMOS,...CASI,'Vamos a probar otra vez.','¡Lección terminada!','Un día más entrenando la memoria.','¡Hola! Vamos a entrenar la memoria.','Ese va después.','La voz está encendida.'];
+export const FIJAS=[...ANIMOS,...CASI,'Vamos a probar otra vez.','¡Lección terminada!','Un día más entrenando la memoria.','¡Hola! Vamos a entrenar la memoria.','¡Hora de hoy terminada!','Toca descansar un poco. Bebe agua y estira las piernas.','Ese va después.','La voz está encendida.'];
 // todo lo que puede sonar en un ejercicio
 export function voces(s){
   const l=[...(s.decir||[]),...(s.estudio?.decir||[]),...(s.decir2||[]),...Object.values(s.voces||{}),...(s.decirSol||[s.sol].filter(Boolean)),...(s.pasos||[]).map(p=>p+'.')];

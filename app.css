@@ -178,3 +178,10 @@ html[data-tema=oscuro] :is(.carta:has(>img),.carta:has(>svg)){background:#F4F4F7
 html[data-tema=oscuro] .carta.esta:is(:has(>img),:has(>svg)){background:#D3F2D0}html[data-tema=oscuro] .carta.elegida:is(:has(>img),:has(>svg)){background:#FFE0D1}
 html[data-tema=oscuro] .carta.tapada{background:var(--acento)}
 html[data-tema=oscuro] :is(.hola img,.lista-ej img,.tienda img,.mundo header img,.marca img,.centro>img){background:#F4F4F7;border-radius:18px;padding:4px}
+/* plan de un año */
+.barras.hoyb{grid-template-columns:1fr}
+.mundo h2 small{display:block;font-size:calc(1.05rem*var(--k));font-weight:700;color:var(--text);letter-spacing:0}
+.paso.hecho{opacity:1}
+.paso small{font-size:calc(1.05rem*var(--k));font-weight:600}
+.cuentaza.cifra{font-size:calc(3.8rem*min(var(--k),1.08));letter-spacing:.06em;padding:28px 0}
+.cuentaza.cifra span{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:.15em .4em}

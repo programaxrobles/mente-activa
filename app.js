@@ -46,30 +46,33 @@ const cabeza=`<header><span class="marca">Mente Activa</span>${ayudas}</header>`
 const IR={inicio:()=>inicio(),practicar,progreso};
 app.addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(b)IR[b.dataset.ir]()});
 const dias=n=>`${n==1?'día seguido':'días seguidos'}`;
+const mins=m=>{const x=Math.floor(m);return`${x} ${x==1?'minuto':'minutos'}`};
+const hoyBarra=()=>{const m=S.minHoy();return`<div class="barras hoyb"><div><span>Tu hora de hoy<em style="font-style:normal">${Math.min(Math.floor(m),S.META)} de ${S.META} minutos</em></span><i style="--v:${Math.min(m,S.META)/6}"></i></div></div>`};
 function inicio(callado){
-  leccion=null;const i=S.siguiente(),m=Math.floor(i/5),[nom,dib]=MUNDOS[m%12],r=S.racha(),tot=Object.keys(S.E.dias).length,h=new Date().getHours(),sal=h<6||h>20?'Buenas noches':h<14?'Buenos días':'Buenas tardes';
-  const y=scrollY;
-  pinta(`${cabeza}<main class="casa inicio"><section class="hola"><img src="dibujos/${dib}.svg" alt=""><h1>${sal}${CONFIG.nombre?', '+esc(CONFIG.nombre):''}</h1><p>${S.E.dias[S.hoy()]?'Hoy ya has entrenado. Puedes hacer otra.':'Hoy toca la lección '+(i+1)+'.'}</p></section>
-  <button type="button" class="gordo" data-lec="${i}">Empezar</button>
-  <section class="marcas"><div><b>${r||tot}</b>${r?dias(r):tot==1?'día entrenado':'días entrenados'}</div><div><b>${S.estrellas()}</b>estrellas</div></section>
+  leccion=null;const i=S.siguiente(),d=S.diaPlan(),m=S.mes(),[nom,dib]=MUNDOS[m-1],min=S.minHoy(),hecho=min>=S.META,sem=S.estaSemana(),h=new Date().getHours(),sal=h<6||h>20?'Buenas noches':h<14?'Buenos días':'Buenas tardes';
+  const txt=S.hechos()>=S.DIAS?'¡Has completado el año entero! Puedes seguir entrenando.':hecho?'Hoy ya has hecho tu hora. ¡Muy bien!':sem>=5?'Esta semana ya has hecho tus 5 días. Hoy puedes descansar o practicar un poco.':`Hoy toca el día ${d}: ${S.foco()[0].toLowerCase()}.`;
+  const y=scrollY,w=S.semanaPlan();
+  pinta(`${cabeza}<main class="casa inicio"><section class="hola"><img src="dibujos/${dib}.svg" alt=""><h1>${sal}${CONFIG.nombre?', '+esc(CONFIG.nombre):''}</h1><p>${txt}</p></section>
+  ${hoyBarra()}
+  <button type="button" class="gordo" data-lec="${i}">${hecho||sem>=5&&!min?'Hacer una lección':min?'Seguir':'Empezar'}</button>
+  <section class="marcas"><div><b>${S.hechos()}</b>de ${S.DIAS} días hechos</div><div><b>${sem}</b>de 5 días esta semana</div></section>
   <section class="ancho">${semana()}</section>
-  ${m?`<button type="button" class="suave" id="antes">Repetir lecciones pasadas</button>`:''}
-  <section class="mundo"><header><img src="dibujos/${dib}.svg" alt=""><h2>${nom}</h2></header><ol class="senda">${[0,1,2,3,4].map(k=>paso(m*5+k,i)).join('')}</ol><p>Después viene: ${MUNDOS[(m+1)%12][0].replace(/^E/,'e').replace(/^L/,'l')}.</p></section></main>${barra('inicio')}`);
-  if(q('#antes'))q('#antes').onclick=()=>pasadas(m);
+  <section class="mundo"><header><img src="dibujos/${dib}.svg" alt=""><h2><small>Mes ${m} de 12 · semana ${w}</small>${nom}</h2></header><ol class="senda">${[1,2,3,4,5].map(k=>diaPaso((w-1)*5+k,d,hecho,i)).join('')}</ol><p>${m<12?'El mes que viene: '+MUNDOS[m][0].replace(/^E/,'e').replace(/^L/,'l')+'.':'Es el último mes del año.'}</p></section></main>${barra('inicio')}`);
   if(callado===1)scrollTo(0,y);
   repite=()=>di(['¡Hola! Vamos a entrenar la memoria.']);
 }
-const paso=(n,i)=>{const e=S.E.lecciones[n];return`<li><button type="button" class="paso ${n==i?'ahora':''}" data-lec="${n}" ${n>i?'disabled':''}><b>${e?I.ok:n>i?I.candado:n+1}</b><span>Lección ${n+1}${e?`<br><span class="estre" role="img" aria-label="${e} de 3 estrellas">${[1,2,3].map(x=>estrella(x<=e)).join('')}</span>`:''}</span></button></li>`};
-function pasadas(m){pinta(`${cabeza}<main class="casa"><h1 class="solo">Lecciones pasadas</h1>${Array.from({length:m},(_,k)=>m-1-k).map(k=>`<section class="mundo" style="grid-column:auto;grid-row:auto"><header><img src="dibujos/${MUNDOS[k%12][1]}.svg" alt=""><h2>${MUNDOS[k%12][0]}</h2></header><ol class="senda">${[0,1,2,3,4].map(x=>paso(k*5+x,S.siguiente())).join('')}</ol></section>`).join('')}</main>${barra('inicio')}`);repite=()=>{}}
+const diaPaso=(p,d,hecho,i)=>{const ok=p<d||p==d&&hecho,ya=p==d&&!hecho,t=`<b>${ok?I.ok:p>d?I.candado:p}</b><span>Día ${p}<br><small>${S.foco(p)[0]}</small></span>`;
+  return`<li>${ok?`<div class="paso hecho">${t}</div>`:`<button type="button" class="paso ${ya?'ahora':''}" ${ya?`data-lec="${i}"`:'disabled'}>${t}</button>`}</li>`};
 app.addEventListener('click',e=>{const b=e.target.closest('[data-lec]');if(b&&!b.disabled)empieza(+b.dataset.lec)});
 function practicar(){leccion=null;pinta(`${cabeza}<main class="casa"><h1 class="solo">¿Qué quieres practicar?</h1><section class="lista-ej solo">${ORDEN.map(k=>`<button type="button" data-ej="${k}"><img src="dibujos/${EJ[k].icono}.svg" alt=""><strong>${EJ[k].nombre}</strong><small>${EJ[k].desc}</small></button>`).join('')}</section></main>${barra('practicar')}`);repite=()=>{};qq('[data-ej]').forEach(b=>b.onclick=()=>empieza(-1,b.dataset.ej))}
 const semana=()=>{const lun=(new Date().getDay()+6)%7;return`<div class="semana">${['lunes','martes','miércoles','jueves','viernes','sábado','domingo'].map((d,i)=>{const f=S.hoy(i-lun),si=S.E.dias[f];return`<div role="img" class="${i==lun?'hoy':''}" aria-label="${d}${i==lun?', hoy':''}${si?', entrenado':''}"><small>${d=='miércoles'?'X':d[0].toUpperCase()}</small><b>${+f.slice(8)}</b><i class="${si?'si':''}">${si?I.ok:''}</i></div>`}).join('')}</div>`};
 function progreso(){
   leccion=null;const nl=Object.keys(S.E.lecciones).length,nd=Object.keys(S.E.dias).length;
   pinta(`${cabeza}<main class="casa"><h1 class="solo">Tu progreso</h1>
-  <section class="marcas solo"><div><b>${nl}</b>${nl==1?'lección hecha':'lecciones hechas'}</div><div><b>${nd}</b>${nd==1?'día entrenado':'días entrenados'}</div></section>
+  <section class="marcas solo"><div><b>${S.hechos()}</b>de ${S.DIAS} días hechos</div><div><b>${nl}</b>${nl==1?'lección hecha':'lecciones hechas'}</div></section>
+  <section class="solo"><h2>Tu año</h2><div class="barras hoyb" style="margin-top:12px"><div><span>Semana ${Math.min(S.semanaPlan(),52)} de 52<em style="font-style:normal">Mes ${S.mes()} de 12</em></span><i style="--v:${Math.min(S.hechos(),S.DIAS)/26}"></i></div></div><p class="nota">Cada día del plan es una hora de ejercicios, cinco días a la semana. Este mes los ejercicios llegan hasta el nivel ${S.techo()}; cada mes suben un poco.</p></section>
   <section class="solo"><h2>Esta semana</h2>${semana()}</section>
-  <section class="solo"><h2 style="margin-bottom:14px">Tu nivel en cada ejercicio</h2><div class="barras">${ORDEN.map(k=>`<div><span>${EJ[k].nombre}<em style="font-style:normal">${S.nivel(k)} de 10</em></span><i style="--v:${S.nivel(k)}"></i></div>`).join('')}</div></section>
+  <section class="solo"><h2 style="margin-bottom:14px">Tu nivel en cada ejercicio</h2><div class="barras">${ORDEN.map(k=>`<div><span>${EJ[k].nombre}<em style="font-style:normal">nivel ${S.nivel(k)}</em></span><i style="--v:${S.nivel(k)}"></i></div>`).join('')}</div></section>
   <section class="ajustes solo"><h2>Ajustes</h2><div class="seg" role="group" aria-label="Color de la pantalla">${[['claro','Claro'],['oscuro','Oscuro'],['auto','Auto']].map(([k,t])=>`<button type="button" data-tema="${k}">${t}</button>`).join('')}</div><button type="button" class="blanco" id="voz"></button><p class="nota" id="nube"></p>${hayNube?'<button type="button" class="suave" id="salir">Salir de la cuenta</button>':''}<p class="citas">Voz: corpus Sharvard de Aubanel, García Lecumberri y Cooke, CC BY 3.0. Estos ejercicios son un pasatiempo y no sustituyen el consejo de un médico.</p></section></main>${barra('progreso')}`);
   const v=()=>q('#voz').textContent=S.aj.voz?'Voz encendida. Tocar para apagar':'Voz apagada. Tocar para encender';v();avisaNube();repite=()=>{};const t=()=>qq('.seg button').forEach(b=>b.ariaPressed=b.dataset.tema==S.aj.tema);t();qq('.seg button').forEach(b=>b.onclick=()=>{S.aj.tema=b.dataset.tema;S.guardaAj();letra();t()});
   q('#voz').onclick=()=>{S.aj.voz=!S.aj.voz;S.guardaAj();voz.on(S.aj.voz);v();if(S.aj.voz)di(['La voz está encendida.'])};
@@ -78,7 +81,7 @@ function progreso(){
 
 // ---- lección
 let leccion=null;
-function empieza(i,solo){leccion={i,ids:solo?[solo]:S.leccion(i),k:0,fallos:0,intento:0,solo};ejercicio()}
+function empieza(i,solo){leccion={i,ids:solo?[solo]:S.leccion(i),k:0,fallos:0,intento:0,solo,m0:S.minHoy()};ejercicio()}
 async function dejar(){if(leccion.solo||!leccion.k&&!leccion.intento||!await pregunta('¿Quieres dejar la lección?','Seguir aquí','Dejarla'))return leccion?.solo?practicar():inicio()}
 function marco(t,p=''){
   const L=leccion;pinta(`<header><div class="tramos" ${L.solo?'hidden':''} role="img" aria-label="${L.k} de ${L.ids.length} ejercicios hechos">${L.ids.map((_,j)=>`<i class="${j<L.k?'hecho':''}"></i>`).join('')}</div><button type="button" id="fuera">Salir</button>${ayudas}${L.solo?'':`<span class="cuenta ancho">Ejercicio ${L.k+1} de ${L.ids.length}</span>`}</header><main class="ejer"><div class="texto" aria-live="polite"><h1>${t}</h1><p id="pista">${p}</p></div><div class="juego"></div><div class="pie"></div></main>`);
@@ -89,8 +92,8 @@ const boton=(t,f,c='gordo')=>{const b=document.createElement('button');b.type='b
 const pie=()=>q('.pie').innerHTML='';
 function ejercicio(){
   const L=leccion,id=L.ids[L.k],n=Math.max(1,S.nivel(id)-(L.intento&&!L.baja?1:0));L.baja=0;
-  const s=EJ[id].gen(n),yo={};L.yo=yo;L.s=s;
-  const fin=(ok,muestra)=>{if(leccion!==L||L.yo!==yo)return;L.yo=null;
+  const s=EJ[id].gen(n),yo={},t0=Date.now();L.yo=yo;L.s=s;
+  const fin=(ok,muestra)=>{if(leccion!==L||L.yo!==yo)return;L.yo=null;S.suma(Math.min(Date.now()-t0,240000));
     if(!L.intento)S.apunta(id,ok);if(!ok)L.fallos++;muestra?.();
     const t=ok?ANIMOS[azar(ANIMOS.length)]:CASI[azar(CASI.length)],sol=s.sol_??s.sol??'';
     titulo(t,ok?'':esc(sol));scrollTo(0,0);pie();
@@ -102,10 +105,15 @@ function ejercicio(){
   if(s.estudio)estudia(s,()=>TIPOS[s.tipo](s,fin));else TIPOS[s.tipo](s,fin);
 }
 function final(){
-  const L=leccion;if(L.solo){L.k=0;L.intento=0;pinta(`<main class="centro"><img src="dibujos/${EJ[L.solo].icono}.svg" alt=""><h1>${EJ[L.solo].nombre}</h1><p>Vas por el nivel ${S.nivel(L.solo)} de 10.</p><button class="gordo" type="button" id="mas1">Hacer otro</button><button class="suave" type="button" data-ir="practicar">Elegir otro ejercicio</button></main>`);q('#mas1').onclick=()=>empieza(-1,L.solo);guardaNube();return}
-  const e=L.fallos<2?3:L.fallos<4?2:1,[,d]=MUNDOS[Math.floor(L.i/5)%12];S.termina(L.i,e);guardaNube();const r=S.racha();
-  pinta(`<main class="centro"><img src="dibujos/${d}.svg" alt=""><h1>¡Lección terminada!</h1><div class="fiesta" role="img" aria-label="${e} de 3 estrellas">${[1,2,3].map(x=>estrella(x<=e)).join('')}</div><p>Llevas ${r} ${dias(r)}.</p><button class="gordo" type="button" data-ir="inicio">Volver al camino</button></main>`);
-  dice('¡Lección terminada!','Un día más entrenando la memoria.');
+  const L=leccion,ya=S.minHoy(),cruza=x=>L.m0<x&&ya>=x;
+  if(L.solo){L.k=0;L.intento=0;L.m0=ya;pinta(`<main class="centro"><img src="dibujos/${EJ[L.solo].icono}.svg" alt=""><h1>${EJ[L.solo].nombre}</h1><p>Vas por el nivel ${S.nivel(L.solo)}. Hoy llevas ${mins(Math.min(ya,S.META))} de ${S.META}.</p><button class="gordo" type="button" id="mas1">Hacer otro</button><button class="suave" type="button" data-ir="practicar">Elegir otro ejercicio</button></main>`);q('#mas1').onclick=()=>empieza(-1,L.solo);guardaNube();return}
+  const e=L.fallos<2?3:L.fallos<4?2:1,[,d]=MUNDOS[S.mes()-1];S.termina(L.i,e);guardaNube();
+  let t='¡Lección terminada!',p=`Hoy llevas ${mins(Math.min(ya,S.META))} de ${S.META}.`,v=[t],otra=true;
+  if(cruza(S.META)){t='¡Hora de hoy terminada!';p=S.hechos()>=S.DIAS?'¡Has completado el año entero!':S.estaSemana()>=5?'Ya tienes los 5 días de esta semana. ¡Enhorabuena!':`Has hecho el día ${S.diaPlan()} del plan. Mañana, más.`;v=[t,'Un día más entrenando la memoria.'];otra=false}
+  else if(ya<S.META&&(cruza(20)||cruza(40))){p+=' Toca descansar un poco: bebe agua y estira las piernas.';v=[t,'Toca descansar un poco. Bebe agua y estira las piernas.']}
+  pinta(`<main class="centro"><img src="dibujos/${d}.svg" alt=""><h1>${t}</h1><div class="fiesta" role="img" aria-label="${e} de 3 estrellas">${[1,2,3].map(x=>estrella(x<=e)).join('')}</div><p>${p}</p>${otra&&ya<S.META?`<button class="gordo" type="button" id="sigue">Siguiente lección</button><button class="suave" type="button" data-ir="inicio">Descansar y volver luego</button>`:`<button class="gordo" type="button" data-ir="inicio">Volver al camino</button><button class="suave" type="button" id="sigue">Hacer otra lección</button>`}</main>`);
+  q('#sigue').onclick=()=>empieza(S.siguiente());
+  dice(...v);
 }
 
 // ---- piezas del tablero
@@ -122,7 +130,7 @@ const quieto=()=>qq('.juego button').forEach(b=>b.disabled=true);
 async function estudia(s,sigue){
   const e=s.estudio;marco(e.titulo,e.texto?'':'Sin prisa.');
   const c=s.cols==1?1:e.items?.length==1?1:e.nombres||e.items?.length<=4?2:3;
-  q('.juego').innerHTML=e.texto?`<div class="relato">${e.texto.map(t=>`<p>${t}</p>`).join('')}</div>`:tablero(e.items,c,{tag:'div',nombre:true});
+  q('.juego').innerHTML=e.cifra?`<div class="cuentaza cifra"><span>${e.cifra}</span></div>`:e.texto?`<div class="relato">${e.texto.map(t=>`<p>${t}</p>`).join('')}</div>`:tablero(e.items,c,{tag:'div',nombre:true});
   boton('Ya está',sigue);
   if(e.texto){const p=qq('.relato p');repite=()=>di(e.decir,{al:i=>p.forEach((x,j)=>x.classList.toggle('suena',j==i-1))}).then(()=>p.forEach(x=>x.classList.remove('suena')));repite()}else dice(e.decir);
 }
@@ -148,8 +156,8 @@ const TIPOS={
   const l=boton('Listo',acaba);l.disabled=true;boton('No me acuerdo',()=>{el.clear();acaba()},'suave');dice(s.decir);
  },
  numero(s,fin){
-  marco(s.titulo);q('.juego').innerHTML=`<div class="cuentaza"><span>${s.cuenta} =</span><output aria-live="polite"></output></div><div class="teclas">${[1,2,3,4,5,6,7,8,9].map(x=>`<button type="button">${x}</button>`).join('')}<button type="button" class="palabra">Borrar</button><button type="button">0</button><button type="button" class="palabra listo">Listo</button></div>`;
-  let v='';const o=q('output'),pon=t=>{if(!o.isConnected||q('.teclas button').disabled)return;if(t=='Borrar')v=v.slice(0,-1);else if(t=='Listo'){if(v)acaba()}else if(v.length<4)v=v=='0'?t:v+t;if(o.isConnected&&t!='Listo')o.textContent=v};
+  marco(s.titulo);q('.juego').innerHTML=`<div class="cuentaza">${s.cuenta?`<span>${s.cuenta} =</span>`:''}<output aria-live="polite"></output></div><div class="teclas">${[1,2,3,4,5,6,7,8,9].map(x=>`<button type="button">${x}</button>`).join('')}<button type="button" class="palabra">Borrar</button><button type="button">0</button><button type="button" class="palabra listo">Listo</button></div>`;
+  let v='';const o=q('output'),pon=t=>{if(!o.isConnected||q('.teclas button').disabled)return;if(t=='Borrar')v=v.slice(0,-1);else if(t=='Listo'){if(v)acaba()}else if(v.length<(s.max||4))v=v=='0'?t:v+t;if(o.isConnected&&t!='Listo')o.textContent=v};
   const acaba=()=>{calla();quieto();const ok=+v===s.res&&v!=='';fin(ok,()=>{o.textContent=s.res;o.classList.add('esta')})};
   qq('.teclas button').forEach(b=>b.onclick=()=>pon(b.textContent));
   tecla=e=>{if(/^\d$/.test(e.key))pon(e.key);else if(e.key=='Backspace')pon('Borrar');else if(e.key=='Enter'&&!document.activeElement?.matches('button')){e.preventDefault();pon('Listo')}};
