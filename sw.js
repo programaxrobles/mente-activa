@@ -1,5 +1,5 @@
 // Guarda la web para que funcione sin internet. Al publicar cambios, sube el número.
-const V='nuez-9',VOZ='nuez-voz-1';
+const V='nuez-10',VOZ='nuez-voz-1';
 const BASE=['./','index.html','app.css','app.js','config.js','datos.js','ejercicios.js','figuras.js','voz.js','nube.js','estado.js','manifest.webmanifest','icono-192.png'];
 const DIB='conejo buho fresa cafetera gato perro oso oveja pinguino gallina rana tortuga pan leche huevo manzana queso pescado platano naranja uvas sandia aceite reloj paraguas guitarra llave maceta casa sol barco'.split(' ').map(x=>`dibujos/${x}.svg`).concat('conejo buho fresa cafetera gato perro oso pinguino gallina rana tortuga casa barco guitarra maceta'.split(' ').map(x=>`dibujos/puz-${x}.svg`));
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll([...BASE,...DIB].map(u=>new Request(u,{cache:'reload'})))))});
