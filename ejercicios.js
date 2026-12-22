@@ -104,12 +104,23 @@ export const EJ={
   const est={titulo:v>1?'Mira estos dos animales':'Mira bien este animal',items:c.map(k=>({k,img:`dibujos/${k}.svg`})),decir:[v>1?'Mira estos dos animales. Luego se esconderán.':'Mira bien este animal. Luego se esconderá.']};
   const pr=(k,i)=>{const t=v==1?'¿Qué animal era?':i?'¿Y cuál era el segundo?':'¿Cuál era el primero?',s=v==1?`Era ${DIB[k]}.`:`${i?'El segundo':'El primero'} era ${DIB[k]}.`;return{titulo:t,pista:'Toca su nombre.',decir:[t,'Toca su nombre.'],...ops(k),sol:s,decirSol:[s]}};
   return{tipo:'elige',cols:N>3?2:1,estudio:est,preguntas:(n==9?[c[0]]:c).map(pr)}}},
+ rapido:{nombre:'Encuentra rápido',desc:'Busca el dibujo igual cuanto antes',icono:'reloj',gen(n){
+  // se ve un dibujo y hay que encontrarlo entre otros; cuenta los segundos pero nunca falla por tiempo
+  const O=$(n)([4,4,6,6,6,9,9,9,9,9]),m=toma(todos,O),x=m[0],t='¿Dónde está este dibujo?';
+  return{tipo:'elige',cols:O<=4?2:3,crono:1,preguntas:[{titulo:t,pista:'Búscalo y tócalo cuanto antes.',decir:['Busca este dibujo y tócalo cuanto antes.'],callaOps:1,vista:[{k:x,img:`dibujos/${x}.svg`}],...opciones(dib(x),m.slice(1).map(dib)),sol:`Era ${DIB[x]}.`}]}}},
+ vistazo:{nombre:'Vistazo rápido',desc:'Mira un momento y recuerda',icono:'barco',gen(n){
+  // los dibujos salen solo unos segundos y se esconden solos; con el nivel salen más y menos tiempo
+  const N=$(n)([1,1,1,2,2,2,2,3,3,3]),O=$(n)([3,4,4,4,6,6,6,6,6,6]),ms=$(n)([3000,2500,2000,3000,2500,2000,1800,3000,2500,2000]),m=toma(todos,O),c=m.slice(0,N);
+  const est={titulo:N==1?'Mira bien este dibujo':'Mira bien estos dibujos',items:c.map(dib),ms,decir:['Prepárate. Los dibujos saldrán muy poco tiempo.','Pulsa Empezar cuando quieras.']};
+  if(N==1)return{tipo:'elige',cols:O<=4?2:3,estudio:est,preguntas:[{titulo:'¿Qué dibujo has visto?',pista:'Tócalo.',decir:['¿Qué dibujo has visto?'],...opciones(dib(c[0]),m.slice(1).map(dib)),sol:`Era ${DIB[c[0]]}.`}]};
+  return{tipo:'marca',cols:O<=4?2:3,estudio:est,titulo:`¿Qué ${N} dibujos has visto?`,pista:'Tócalos y pulsa «Listo».',decir:[`¿Qué ${N} dibujos has visto?`,'Tócalos, y pulsa el botón Listo.'],ops:mezcla(m).map(dib),bien:c,sol:'Eran estos.'}}},
 };
-export const ORDEN=['parejas','calculo','donde','refranes','patrones','compra','series','caras','puzle','intruso','falta','cambio','secuencia','historia','formas','pasos','contrarios','cifras','dias','pares','animales'];
+export const ORDEN=['parejas','calculo','donde','refranes','patrones','compra','series','caras','puzle','intruso','falta','cambio','secuencia','historia','formas','pasos','contrarios','cifras','dias','pares','animales','rapido','vistazo'];
 export const ANIMOS=['¡Muy bien!','¡Estupendo!','¡Eso es!','¡Qué buena memoria!','¡Perfecto!'];
 export const CASI=['Casi, casi.','No pasa nada.','Por poco.'];
-export const FIJAS=[...ANIMOS,...CASI,'Vamos a probar otra vez.','¡Lección terminada!','Un día más entrenando la memoria.','¡Hola! Vamos a entrenar la memoria.','¡Hora de hoy terminada!','Toca descansar un poco. Bebe agua y estira las piernas.','Ese va después.','¡Has subido un nivel! Ahora los ejercicios serán un poco más difíciles.','La voz está encendida.'];
+export const FIJAS=[...ANIMOS,...CASI,'Vamos a probar otra vez.','¡Lección terminada!','Un día más entrenando la memoria.','¡Hola! Vamos a entrenar la memoria.','¡Hora de hoy terminada!','Toca descansar un poco. Bebe agua y estira las piernas.','Ese va después.','¡Has subido un nivel! Ahora los ejercicios serán un poco más difíciles.','La voz está encendida.','Lo has encontrado.',...Array.from({length:60},(_,i)=>`Lo has encontrado en ${i+1} ${i?'segundos':'segundo'}.`)];
 // todo lo que puede sonar en un ejercicio
+export const tiempo=ms=>{const n=Math.max(1,Math.round(ms/1000));return n>60?'Lo has encontrado.':`Lo has encontrado en ${n} ${n>1?'segundos':'segundo'}.`};
 export function voces(s){
   const l=[...(s.decir||[]),...(s.estudio?.decir||[]),...(s.decir2||[]),...Object.values(s.voces||{}),...(s.decirSol||[s.sol].filter(Boolean)),...(s.pasos||[]).map(p=>p+'.')];
   for(const p of s.preguntas||[])l.push(...p.decir,...vozOps(p),...(p.decirSol||[p.sol]));

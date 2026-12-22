@@ -1,5 +1,5 @@
 import {CONFIG} from './config.js';
-import {EJ,ORDEN,ANIMOS,CASI,vozOps,azar,mezcla,cap} from './ejercicios.js';
+import {EJ,ORDEN,ANIMOS,CASI,vozOps,azar,mezcla,cap,tiempo} from './ejercicios.js';
 import {forma,cara} from './figuras.js';
 import {di,voz,calla} from './voz.js';
 import * as S from './estado.js';
@@ -96,12 +96,12 @@ function ejercicio(){
   const fin=(ok,muestra)=>{if(leccion!==L||L.yo!==yo)return;L.yo=null;S.suma(Math.min(Date.now()-t0,240000));
     if(!L.intento)S.apunta(id,ok);if(!ok)L.fallos++;muestra?.();
     const t=ok?ANIMOS[azar(ANIMOS.length)]:CASI[azar(CASI.length)],sol=s.sol_??s.sol??'';
-    titulo(t,ok?'':esc(sol));scrollTo(0,0);pie();
+    const tt=ok&&s.tiempo_?tiempo(s.tiempo_):'';titulo(t,ok?esc(tt):esc(sol));scrollTo(0,0);pie();
     if(ok){L.k++;qq('.tramos i').forEach((e,j)=>e.className=j<L.k?'hecho':'')}
     const otra=!ok&&!L.intento;if(!ok&&!otra)L.k++;
     boton(otra?'Probar otra vez':L.k==L.ids.length?'Terminar':'Siguiente',()=>{L.intento=otra?1:0;L.k==L.ids.length?final():ejercicio()}).focus({preventScroll:true});
     if(!ok&&L.k&&!otra)qq('.tramos i').forEach((e,j)=>e.className=j<L.k?'hecho':'');
-    dice(ok?[t]:[t,...(s.decirSol_??s.decirSol??[s.sol].filter(Boolean))])};
+    dice(ok?[t,tt].filter(Boolean):[t,...(s.decirSol_??s.decirSol??[s.sol].filter(Boolean))])};
   if(s.estudio)estudia(s,()=>TIPOS[s.tipo](s,fin));else TIPOS[s.tipo](s,fin);
 }
 function final(){
@@ -129,7 +129,10 @@ const marca=e=>{e.classList.add('esta','salta');chapa(e)};
 const quieto=()=>qq('.juego button').forEach(b=>b.disabled=true);
 
 async function estudia(s,sigue){
-  const e=s.estudio;marco(e.titulo,e.texto?'':'Sin prisa.');
+  const e=s.estudio;
+  if(e.ms){marco('Prepárate','Los dibujos saldrán muy poco tiempo. Pulsa «Empezar» cuando quieras.');q('.juego').innerHTML='<div class="vista grande" style="--c:1"><div class="carta" role="img" aria-label="Reloj"><img src="dibujos/reloj.svg" alt=""></div></div>';
+    boton('Empezar',()=>{calla();pie();titulo(e.titulo,'');const c=e.items.length==1?1:e.items.length<=4?2:3;q('.juego').innerHTML=tablero(e.items,c,{tag:'div',nombre:true});const y=leccion?.yo;setTimeout(()=>{if(leccion?.yo===y&&y)sigue()},e.ms)});dice(e.decir);return}
+  marco(e.titulo,e.texto?'':'Sin prisa.');
   const c=s.cols==1?1:e.items?.length==1?1:e.nombres||e.items?.length<=4?2:3;
   q('.juego').innerHTML=e.cifra?`<div class="cuentaza cifra"><span>${e.cifra}</span></div>`:e.texto?`<div class="relato">${e.texto.map(t=>`<p>${t}</p>`).join('')}</div>`:tablero(e.items,c,{tag:'div',nombre:true});
   boton('Ya está',sigue);
@@ -142,8 +145,8 @@ const TIPOS={
   if(p.numeros)v=`<div class="numeros">${p.numeros.map(x=>`<span>${x}</span>`).join('')}<span class="hueco" role="img" aria-label="Falta uno">?</span></div>`;
   if(p.compra)v=`<div class="tienda">${p.compra.map(x=>`<div><img src="${x.img}" alt="">${x.txt}<b>${x.precio}</b></div>`).join('')}<div class="paga">Pagas con<b>${p.paga} €</b></div></div>`;
   q('.juego').innerHTML=v+tablero(p.ops,c,{tapada:!!p.ops[0].num,nombre:!p.ops[0].num});
-  const b=qq('.tablero .carta');
-  const acaba=i=>{calla();const ok=i===p.ok;quieto();
+  const b=qq('.tablero .carta'),t1=Date.now();
+  const acaba=i=>{calla();const ok=i===p.ok;quieto();if(s.crono)s.tiempo_=ok?Date.now()-t1:0;
     if(ok&&k<s.preguntas.length-1){b[i].classList.remove('tapada');marca(b[i]);titulo(ANIMOS[0],'');pie();di([ANIMOS[0]]);const y=leccion?.yo;setTimeout(()=>{if(leccion?.yo===y&&y)TIPOS.elige(s,fin,k+1)},1500);return}
     s.sol_=p.sol;s.decirSol_=p.decirSol;fin(ok,()=>{b.forEach(x=>x.classList.remove('tapada'));marca(b[p.ok]);b.forEach((x,j)=>j!=p.ok&&x.classList.add('floja'));const h=q('.vista .hueco');if(h)h.outerHTML=carta(p.ops[p.ok],{cols:3,tag:'div',clase:'esta'});const u=q('.numeros .hueco');if(u){u.className='esta';u.textContent=p.ops[p.ok].txt}})};
   b.forEach((x,i)=>x.onclick=()=>acaba(i));

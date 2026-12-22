@@ -1,6 +1,6 @@
 /* Estética de Flecha: gris claro o casi negro, tarjetas muy redondas, píldoras, números enormes y naranja. El naranja lleva texto oscuro para que se lea bien. */
-:root{color-scheme:only light;--k:1;--r:24px;--bg:#F2F2F5;--side:#F8F8FA;--card:#fff;--col:#E6E6EC;--ink:#111116;--text:#3F3F4B;--linea:#7C7C89;--fino:#DCDCE4;--acento:#FF7A3D;--num:#82260A;--hero:#FFE0D1;--sel:#111116;--onsel:#fff;--dock:#111116;--dockt:#DADAE4;--bien:#D3F2D0;--verde:#1B6B35;--vs:#fff;--foco:#1D4ED8}
-html[data-tema=oscuro]{color-scheme:only dark;--bg:#0D0D11;--side:#111116;--card:#1E1E26;--col:#17171D;--ink:#F4F4F7;--text:#C8C8D4;--linea:#747486;--fino:#2E2E38;--num:#FFA880;--hero:#40210F;--sel:#F4F4F7;--onsel:#111116;--dock:#25252F;--bien:#14452A;--verde:#5BE38F;--vs:#111116;--foco:#9DB8FF}
+:root{color-scheme:only light;--k:1;--r:24px;--bg:#F2F2F5;--side:#F8F8FA;--card:#fff;--col:#E6E6EC;--ink:#111116;--text:#3F3F4B;--linea:#7C7C89;--fino:#DCDCE4;--acento:#FF5C9E;--num:#8C1449;--hero:#FFDCEB;--sel:#111116;--onsel:#fff;--dock:#111116;--dockt:#DADAE4;--bien:#D3F2D0;--verde:#1B6B35;--vs:#fff;--foco:#1D4ED8}
+html[data-tema=oscuro]{color-scheme:only dark;--bg:#0D0D11;--side:#111116;--card:#1E1E26;--col:#17171D;--ink:#F4F4F7;--text:#C8C8D4;--linea:#747486;--fino:#2E2E38;--num:#FF9CC8;--hero:#3F1027;--sel:#F4F4F7;--onsel:#111116;--dock:#25252F;--bien:#14452A;--verde:#5BE38F;--vs:#111116;--foco:#9DB8FF}
 *{box-sizing:border-box;min-width:0}
 html,body,#app{min-height:100dvh}
 html{background:var(--bg)}
@@ -175,7 +175,7 @@ dialog::backdrop{background:#06060Acc}dialog div{display:grid;gap:14px}dialog .g
 }
 /* en oscuro, los dibujos van siempre sobre claro para que se vea el contorno */
 html[data-tema=oscuro] :is(.carta:has(>img),.carta:has(>svg)){background:#F4F4F7;color:#111116}
-html[data-tema=oscuro] .carta.esta:is(:has(>img),:has(>svg)){background:#D3F2D0}html[data-tema=oscuro] .carta.elegida:is(:has(>img),:has(>svg)){background:#FFE0D1}
+html[data-tema=oscuro] .carta.esta:is(:has(>img),:has(>svg)){background:#D3F2D0}html[data-tema=oscuro] .carta.elegida:is(:has(>img),:has(>svg)){background:#FFDCEB}
 html[data-tema=oscuro] .carta.tapada{background:var(--acento)}
 html[data-tema=oscuro] :is(.hola img,.lista-ej img,.tienda img,.mundo header img,.marca img,.centro>img){background:#F4F4F7;border-radius:18px;padding:4px}
 /* plan de un año */
