@@ -32,7 +32,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)calla();els
 
 // ---- entrar
 function pantEntrar(msg=''){
-  pinta(`<main class="centro"><p class="logo">Mente<br>Activa</p><h1>${msg||'¡Hola! Vamos a entrar'}</h1><form><label>Usuario<input id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label>Contraseña<input id="c" name="password" type="password" autocomplete="current-password" required></label><button type="button" class="suave" id="ver" aria-pressed="false">Ver la contraseña</button><p class="aviso" role="alert" hidden></p><button class="gordo">Entrar</button></form></main>`);
+  pinta(`<main class="centro"><p class="logo">Mente<br>Activa</p><h1>${msg||'¡Hola, Mamá! Vamos a entrar'}</h1><form><label>Usuario<input id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label>Contraseña<input id="c" name="password" type="password" autocomplete="current-password" required></label><button type="button" class="suave" id="ver" aria-pressed="false">Ver la contraseña</button><p class="aviso" role="alert" hidden></p><button class="gordo">Entrar</button></form></main>`);
   q('#ver').onclick=e=>{const v=q('#c').type=='password';q('#c').type=v?'text':'password';e.target.textContent=v?'Ocultar la contraseña':'Ver la contraseña';e.target.ariaPressed=v};
   q('form').onsubmit=async e=>{e.preventDefault();const b=q('form .gordo'),a=q('.aviso');b.disabled=true;b.textContent='Entrando…';a.hidden=true;
     try{await entrar(q('#u').value,q('#c').value);await guardaNube();inicio()}
@@ -52,14 +52,14 @@ function inicio(callado){
   leccion=null;const i=S.siguiente(),d=S.diaPlan(),m=S.mes(),[nom,dib]=MUNDOS[m-1],min=S.minHoy(),hecho=min>=S.META,sem=S.estaSemana(),h=new Date().getHours(),sal=h<6||h>20?'Buenas noches':h<14?'Buenos días':'Buenas tardes';
   const txt=S.hechos()>=S.DIAS?'¡Has completado el año entero! Puedes seguir entrenando.':hecho?'Hoy ya has hecho tu hora. ¡Muy bien!':sem>=5?'Esta semana ya has hecho tus 5 días. Hoy puedes descansar o practicar un poco.':`Hoy toca el día ${d}: ${S.foco()[0].toLowerCase()}.`;
   const y=scrollY,w=S.semanaPlan();
-  pinta(`${cabeza}<main class="casa inicio"><section class="hola"><img src="dibujos/${dib}.svg" alt=""><h1>${sal}${CONFIG.nombre?', '+esc(CONFIG.nombre):''}</h1><p>${txt}</p></section>
+  pinta(`${cabeza}<main class="casa inicio"><section class="hola"><img src="dibujos/princesa-hola.svg" alt=""><h1>${sal}${CONFIG.nombre?', '+esc(CONFIG.nombre):''}</h1><p>${txt}</p></section>
   ${hoyBarra()}
   <button type="button" class="gordo" data-lec="${i}">${hecho||sem>=5&&!min?'Hacer una lección':min?'Seguir':'Empezar'}</button>
   <section class="marcas"><div><b>${S.hechos()}</b>de ${S.DIAS} días hechos</div><div><b>${sem}</b>de 5 días esta semana</div></section>
   <section class="ancho">${semana()}</section>
   <section class="mundo"><header><img src="dibujos/${dib}.svg" alt=""><h2><small>Mes ${m} de 12 · semana ${w}</small>${nom}</h2></header><ol class="senda">${[1,2,3,4,5].map(k=>diaPaso((w-1)*5+k,d,hecho,i)).join('')}</ol><p>${m<12?'El mes que viene: '+MUNDOS[m][0].replace(/^E/,'e').replace(/^L/,'l')+'.':'Es el último mes del año.'}</p></section></main>${barra('inicio')}`);
   if(callado===1)scrollTo(0,y);
-  repite=()=>di(['¡Hola! Vamos a entrenar la memoria.']);
+  repite=()=>di(['¡Hola, Mamá! Vamos a entrenar la memoria.']);
 }
 const diaPaso=(p,d,hecho,i)=>{const ok=p<d||p==d&&hecho,ya=p==d&&!hecho,t=`<b>${ok?I.ok:p>d?I.candado:p}</b><span>Día ${p}<br><small>${S.foco(p)[0]}</small></span>`;
   return`<li>${ok?`<div class="paso hecho">${t}</div>`:`<button type="button" class="paso ${ya?'ahora':''}" ${ya?`data-lec="${i}"`:'disabled'}>${t}</button>`}</li>`};
@@ -108,11 +108,11 @@ function final(){
   const L=leccion,ya=S.minHoy(),cruza=x=>L.m0<x&&ya>=x;
   if(L.solo){L.k=0;L.intento=0;L.m0=ya;pinta(`<main class="centro"><img src="dibujos/${EJ[L.solo].icono}.svg" alt=""><h1>${EJ[L.solo].nombre}</h1><p>Vas por el nivel ${S.nivel(L.solo)}. Hoy llevas ${mins(Math.min(ya,S.META))} de ${S.META}.</p><button class="gordo" type="button" id="mas1">Hacer otro</button><button class="suave" type="button" data-ir="practicar">Elegir otro ejercicio</button></main>`);q('#mas1').onclick=()=>empieza(-1,L.solo);guardaNube();return}
   const e=L.fallos<2?3:L.fallos<4?2:1,[,d]=MUNDOS[S.mes()-1],t0=S.techo();S.termina(L.i,e);guardaNube();const sube=S.techo()>t0;
-  let t='¡Lección terminada!',p=`Hoy llevas ${mins(Math.min(ya,S.META))} de ${S.META}.`,v=[t],otra=true;
+  let calma=0,t='¡Lección terminada, Mamá!',p=`Hoy llevas ${mins(Math.min(ya,S.META))} de ${S.META}.`,v=[t],otra=true;
   if(cruza(S.META)){t='¡Hora de hoy terminada!';p=S.hechos()>=S.DIAS?'¡Has completado el año entero!':S.estaSemana()>=5?'Ya tienes los 5 días de esta semana. ¡Enhorabuena!':`Has hecho el día ${S.diaPlan()} del plan. Mañana, más.`;v=[t,'Un día más entrenando la memoria.'];otra=false}
-  else if(ya<S.META&&(cruza(20)||cruza(40))){p+=' Toca descansar un poco: bebe agua y estira las piernas.';v=[t,'Toca descansar un poco. Bebe agua y estira las piernas.']}
+  else if(ya<S.META&&(cruza(20)||cruza(40))){p+=' Mamá, toca descansar un poco: bebe agua y estira las piernas.';calma=1;v=[t,'Mamá, toca descansar un poco. Bebe agua y estira las piernas.']}
   if(sube){p='¡Has subido un nivel! Ahora los ejercicios serán un poco más difíciles. '+p;v.splice(1,0,'¡Has subido un nivel! Ahora los ejercicios serán un poco más difíciles.')}
-  pinta(`<main class="centro"><img src="dibujos/${d}.svg" alt=""><h1>${t}</h1><div class="fiesta" role="img" aria-label="${e} de 3 estrellas">${[1,2,3].map(x=>estrella(x<=e)).join('')}</div><p>${p}</p>${otra&&ya<S.META?`<button class="gordo" type="button" id="sigue">Siguiente lección</button><button class="suave" type="button" data-ir="inicio">Descansar y volver luego</button>`:`<button class="gordo" type="button" data-ir="inicio">Volver al camino</button><button class="suave" type="button" id="sigue">Hacer otra lección</button>`}</main>`);
+  pinta(`<main class="centro"><img src="dibujos/princesa-${calma||e<2?'calma':'bien'}.svg" alt=""><h1>${t}</h1><div class="fiesta" role="img" aria-label="${e} de 3 estrellas">${[1,2,3].map(x=>estrella(x<=e)).join('')}</div><p>${p}</p>${otra&&ya<S.META?`<button class="gordo" type="button" id="sigue">Siguiente lección</button><button class="suave" type="button" data-ir="inicio">Descansar y volver luego</button>`:`<button class="gordo" type="button" data-ir="inicio">Volver al camino</button><button class="suave" type="button" id="sigue">Hacer otra lección</button>`}</main>`);
   q('#sigue').onclick=()=>empieza(S.siguiente());
   dice(...v);
 }

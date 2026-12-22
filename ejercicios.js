@@ -116,9 +116,9 @@ export const EJ={
   return{tipo:'marca',cols:O<=4?2:3,estudio:est,titulo:`¿Qué ${N} dibujos has visto?`,pista:'Tócalos y pulsa «Listo».',decir:[`¿Qué ${N} dibujos has visto?`,'Tócalos, y pulsa el botón Listo.'],ops:mezcla(m).map(dib),bien:c,sol:'Eran estos.'}}},
 };
 export const ORDEN=['parejas','calculo','donde','refranes','patrones','compra','series','caras','puzle','intruso','falta','cambio','secuencia','historia','formas','pasos','contrarios','cifras','dias','pares','animales','rapido','vistazo'];
-export const ANIMOS=['¡Muy bien!','¡Estupendo!','¡Eso es!','¡Qué buena memoria!','¡Perfecto!'];
-export const CASI=['Casi, casi.','No pasa nada.','Por poco.'];
-export const FIJAS=[...ANIMOS,...CASI,'Vamos a probar otra vez.','¡Lección terminada!','Un día más entrenando la memoria.','¡Hola! Vamos a entrenar la memoria.','¡Hora de hoy terminada!','Toca descansar un poco. Bebe agua y estira las piernas.','Ese va después.','¡Has subido un nivel! Ahora los ejercicios serán un poco más difíciles.','La voz está encendida.','Lo has encontrado.',...Array.from({length:60},(_,i)=>`Lo has encontrado en ${i+1} ${i?'segundos':'segundo'}.`)];
+export const ANIMOS=['¡Muy bien, Mamá!','¡Estupendo!','¡Eso es, Mamá!','¡Qué buena memoria, Mamá!','¡Perfecto!'];
+export const CASI=['Casi, casi.','No pasa nada, Mamá.','Por poco.'];
+export const FIJAS=[...ANIMOS,...CASI,'Vamos a probar otra vez.','¡Lección terminada, Mamá!','Un día más entrenando la memoria.','¡Hola, Mamá! Vamos a entrenar la memoria.','¡Hora de hoy terminada!','Mamá, toca descansar un poco. Bebe agua y estira las piernas.','Ese va después.','¡Has subido un nivel! Ahora los ejercicios serán un poco más difíciles.','La voz está encendida.','Lo has encontrado.',...Array.from({length:60},(_,i)=>`Lo has encontrado en ${i+1} ${i?'segundos':'segundo'}.`)];
 // todo lo que puede sonar en un ejercicio
 export const tiempo=ms=>{const n=Math.max(1,Math.round(ms/1000));return n>60?'Lo has encontrado.':`Lo has encontrado en ${n} ${n>1?'segundos':'segundo'}.`};
 export function voces(s){
