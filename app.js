@@ -208,5 +208,5 @@ let tecla=null;addEventListener('keydown',e=>{if(q('.teclas'))tecla?.(e)});
 voz.on(S.aj.voz);
 addEventListener('storage',()=>{try{S.recibe(JSON.parse(localStorage.getItem('nuez-progreso')))}catch{}});
 if(dentro()){inicio();guardaNube().then(()=>{if(!leccion&&q('.casa.inicio'))inicio(1)})}else pantEntrar();
-try{if('serviceWorker'in navigator&&!/[?&]sinsw/.test(location.search))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
+try{if('serviceWorker'in navigator&&!/[?&]sinsw/.test(location.search)){const sw=navigator.serviceWorker,habia=!!sw.controller;let ya=0;sw.addEventListener('controllerchange',()=>{if(habia&&!ya&&!leccion){ya=1;location.reload()}});sw.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{})}}catch{}
 if(/^(localhost|127)/.test(location.hostname))window.__nuez={S,empieza,EJ,ver:(id,n)=>{S.E.niv[id]={n,r:0,t:1};empieza(-1,id)},L:()=>leccion};

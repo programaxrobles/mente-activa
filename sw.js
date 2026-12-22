@@ -1,5 +1,5 @@
 // Guarda la web para que funcione sin internet. Al publicar cambios, sube el número.
-const V='nuez-12',VOZ='nuez-voz-1';
+const V='nuez-13',VOZ='nuez-voz-1';
 const BASE=['./','index.html','app.css','app.js','config.js','datos.js','ejercicios.js','figuras.js','voz.js','nube.js','estado.js','manifest.webmanifest','icono-192.png'];
 const DIB='princesa-hola princesa-bien princesa-calma conejo buho fresa cafetera gato perro oso oveja pinguino gallina rana tortuga pan leche huevo manzana queso pescado platano naranja uvas sandia aceite reloj paraguas guitarra llave maceta casa sol barco'.split(' ').map(x=>`dibujos/${x}.svg`).concat('conejo buho fresa cafetera gato perro oso pinguino gallina rana tortuga casa barco guitarra maceta'.split(' ').map(x=>`dibujos/puz-${x}.svg`));
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll([...BASE,...DIB].map(u=>new Request(u,{cache:'reload'})))))});
@@ -12,5 +12,5 @@ addEventListener('fetch',e=>{const u=new URL(e.request.url),propio=u.origin==loc
     return new Response(b.slice(a,z+1),{status:206,headers:{'Content-Type':'audio/mp4','Content-Range':`bytes ${a}-${z}/${b.byteLength}`,'Accept-Ranges':'bytes','Content-Length':z-a+1}})})());return}
   // el resto: lo más nuevo si hay red, y lo guardado si no
   e.respondWith((async()=>{const c=await caches.open(V),g=await c.match(e.request,{ignoreSearch:propio});
-    const red=fetch(e.request).then(r=>{if(r.ok||r.type=='opaque')c.put(e.request,r.clone());return r});
+    const red=(propio?fetch(u.href,{cache:'no-cache'}):fetch(e.request)).then(r=>{if(r.ok||r.type=='opaque')c.put(e.request,r.clone());return r});
     if(g){const r=await Promise.race([red.catch(()=>g),new Promise(r=>setTimeout(()=>r(g),2500))]);red.catch(()=>{});return r}return red})())});
